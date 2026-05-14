@@ -1,0 +1,602 @@
+================================================================================
+                    HOSPITAL MANAGEMENT SYSTEM
+                         PROJECT OVERVIEW
+================================================================================
+
+PROJECT PURPOSE:
+================
+This is a Hospital Management System that manages doctors, patients, and 
+appointments in a networked environment. It uses a client-server architecture 
+where the server manages data and handles multiple client requests, and clients 
+provide a terminal interface for users to interact with the system.
+
+
+PROJECT STRUCTURE:
+==================
+
+Root Directory: c:\Users\vheng\Hospital\
+├── client.bat          - Batch file to launch the client application
+├── server.bat          - Batch file to launch the server application
+├── README.txt          - Quick start instructions
+└── src/                - Source code directory
+    ├── HospitalApp.java     - Main application file (contains all Java classes)
+    ├── doctors.txt          - Data file storing doctor records
+    ├── patients.txt         - Data file storing patient records
+    └── appointments.log     - Log file storing appointment records
+
+
+================================================================================
+                            GETTING STARTED
+================================================================================
+
+QUICK START:
+============
+
+Method 1: Using Batch Files
+1. Open Command Prompt and navigate to the Hospital directory
+2. In Terminal 1, double-click server.bat (starts server on port 9000)
+3. In Terminal 2, double-click client.bat (connects to server)
+4. Use the menu to manage the hospital data
+
+Method 2: Manual Command Line
+Terminal 1 - Start Server:
+    cd src
+    java HospitalApp server
+
+Terminal 2 - Start Client:
+    cd src
+    java HospitalApp client
+
+CUSTOM CONFIGURATIONS:
+    Start server on custom port (e.g., 8080):
+        java HospitalApp server 8080
+    
+    Connect client to custom port:
+        java HospitalApp client 8080
+    
+    Connect to remote server:
+        java HospitalApp client hostname 9000
+
+Default Port: 9000
+
+
+================================================================================
+                        MAIN COMPONENTS
+================================================================================
+
+1. HOSPITALAPP.CLASS (Main Entry Point)
+   =======================================
+   Location: HospitalApp.java
+   
+   Purpose: Serves as the main launcher for both server and client modes.
+   
+   Key Methods:
+   - main(String[] args): Parses command-line arguments and routes to 
+     server or client mode
+   - startServer(int port): Initiates the server with specified port
+   - startClient(String host, int port): Connects client to server
+   - printUsage(): Displays usage instructions
+   
+   Features:
+   - Flexible argument parsing (server, client, port, host)
+   - Default port is 9000
+   - Supports both local and remote connections
+   - Provides helpful usage messages
+
+
+2. ABSTRACT PERSON CLASS
+   ======================
+   Location: HospitalApp.java
+   
+   Purpose: Base class for both Doctor and Patient classes, defining
+   common attributes and behaviors for all people in the system.
+   
+   Attributes:
+   - id: Unique identifier (e.g., "D001", "P001")
+   - name: Full name
+   - phone: Contact phone number
+   - email: Email address
+   - specialization: For doctors, their medical specialty; for patients, "Patient"
+   
+   Methods:
+   - getRole(): Abstract method to identify person type
+   - getId(), getName(), getPhone(), getEmail(), getSpecialization()
+   - setPhone(), setEmail(): Update contact information
+   - toString(): String representation
+   - equals(), hashCode(): Enable Person objects to be used in collections
+   
+   Access Level: Package-private (used internally by Doctor and Patient)
+
+
+3. DOCTOR CLASS
+   =============
+   Location: HospitalApp.java
+   Extends: Person
+   
+   Purpose: Represents a doctor in the hospital system.
+   
+   Attributes:
+   - diagnosisRecords: List of all diagnoses made by the doctor
+   - treatmentHistory: List of treatments performed by the doctor
+   
+   Methods:
+   - getRole(): Returns "Doctor"
+   - diagnosePatient(Patient patient, String diagnosis): 
+       Records a diagnosis for a patient and updates patient's medical history
+   - addTreatmentRecord(String treatment): 
+       Logs a treatment with timestamp
+   - getDiagnosis(String patientId): 
+       Retrieves diagnosis record for a specific patient
+   - viewTreatmentHistory(): 
+       Returns list of all treatments
+   - toString(): Enhanced string with diagnosis and treatment counts
+   
+   Data Storage: Stored in doctors.txt
+   Format: ID|Name|Phone|Email|Specialization
+
+
+4. PATIENT CLASS
+   ==============
+   Location: HospitalApp.java
+   Extends: Person
+   Implements: Treatable interface
+   
+   Purpose: Represents a patient in the hospital system.
+   
+   Attributes:
+   - medicalHistory: List of all medical records and treatments
+   - prescriptions: List of active prescriptions
+   - appointmentHistory: List of all appointments
+   - currentStatus: Current health status (e.g., "Healthy", "Under Treatment")
+   
+   Methods:
+   - getRole(): Returns "Patient"
+   - treat(String treatment): Records treatment and updates status
+   - getStatus(): Returns current health status
+   - getPrescription(): Returns active prescriptions
+   - updateMedicalHistory(String record): Adds record with timestamp
+   - addPrescription(), removePrescription(): Manage prescriptions
+   - addAppointment(String appointmentInfo): Record appointment
+   - getMedicalHistory(): Returns medical records
+   - getAppointmentHistory(): Returns appointment records
+   
+   Data Storage: Stored in patients.txt
+   Format: ID|Name|Phone|Email|MedicalHistory(with semicolons)
+
+
+5. TREATABLE INTERFACE
+   ====================
+   Location: HospitalApp.java
+   
+   Purpose: Defines contract for patients to receive treatment.
+   
+   Methods:
+   - treat(String treatment): Apply treatment to patient
+   - getStatus(): Get current health status
+   - getPrescription(): Get current prescriptions
+   - updateMedicalHistory(String record): Add medical record
+   
+   Implemented By: Patient class
+
+
+6. APPOINTMENT CLASS
+   ==================
+   Location: HospitalApp.java
+   
+   Purpose: Represents a scheduled appointment between doctor and patient.
+   
+   Attributes:
+   - appointmentId: Unique appointment identifier
+   - doctor: Reference to Doctor object
+   - patient: Reference to Patient object
+   - date: Appointment date (LocalDate)
+   - time: Appointment time (LocalTime)
+   - status: Current status (SCHEDULED, COMPLETED, CANCELLED)
+   - reasonForVisit: Why patient is visiting
+   - notes: Doctor's notes after appointment
+   - followUp: Follow-up instructions
+   
+   Methods:
+   - Getters for all attributes
+   - setNotes(), setFollowUp(): Update appointment details
+   - complete(String notes, String followUp): Mark as completed
+   - cancel(): Cancel the appointment
+   - reschedule(LocalDate newDate, LocalTime newTime): Change date/time
+   - toString(): Display full appointment details
+   
+   Data Storage: Stored in appointments.log
+   Format: ID|DoctorID|PatientID|Date|Time|ReasonForVisit
+
+
+7. RECORD MANAGER CLASS
+   ======================
+   Location: HospitalApp.java
+   
+   Purpose: Handles all file I/O operations for data persistence.
+   
+   Files Managed:
+   - patients.txt: Stores patient data
+   - doctors.txt: Stores doctor data
+   - appointments.log: Stores appointment data
+   
+   Methods:
+   
+   Loading Methods (File -> Memory):
+   - loadPatients(): Reads patients.txt and returns list of Patient objects
+   - loadDoctors(): Reads doctors.txt and returns list of Doctor objects
+   - loadAppointments(List<Doctor>, List<Patient>): 
+       Reads appointments.log and returns list with matched references
+   
+   Saving Methods (Memory -> File):
+   - savePatients(List<Patient>): Writes all patients to patients.txt
+   - saveDoctors(List<Doctor>): Writes all doctors to doctors.txt
+   - appendAppointment(Appointment): Appends new appointment to appointments.log
+   
+   Helper Methods:
+   - findDoctorById(List<Doctor>, String id): Searches for doctor
+   - findPatientById(List<Patient>, String id): Searches for patient
+   
+   Delimiter: Pipe character (|) separates fields in files
+   
+   Features:
+   - Automatic file creation if missing
+   - Handles medical history with semicolon separation
+   - Error handling with informative messages
+
+
+8. HOSPITAL SERVER CLASS
+   =======================
+   Location: HospitalApp.java
+   
+   Purpose: Server-side component that manages connections and data.
+   
+   Data Collections:
+   - doctors: List of all doctors
+   - patients: List of all patients
+   - appointments: List of all appointments
+   
+   Key Method:
+   - startServer(int port): 
+       1. Loads all data from files using RecordManager
+       2. Creates ServerSocket listening on specified port
+       3. Accepts client connections in infinite loop
+       4. Creates ClientHandler thread for each connection
+   
+   Features:
+   - Persistent data storage (loads on startup)
+   - Multi-threaded (handles multiple clients simultaneously)
+   - Displays connection status and loaded data counts
+   - Thread-safe access to shared data structures
+
+
+9. CLIENT HANDLER CLASS
+   ======================
+   Location: HospitalApp.java
+   Implements: Runnable (runs in separate thread)
+   
+   Purpose: Handles individual client connections on the server.
+   
+   Attributes:
+   - socket: Connection to client
+   - out: Output stream to client
+   - in: Input stream from client
+   - doctors, patients, appointments: Shared references to server data
+   
+   Key Methods:
+   - run(): Main thread execution method
+       1. Opens I/O streams
+       2. Reads requests in loop
+       3. Processes each request
+       4. Sends responses back
+       5. Closes connection
+   
+   - handleRequest(String request): 
+       Parses request and routes to appropriate handler
+   
+   Supported Commands:
+   
+   DOCTOR OPERATIONS:
+   - ADD_DOCTOR|ID|Name|Phone|Email|Specialization
+   - VIEW_DOCTOR|DoctorID
+   - LIST_DOCTORS
+   - UPDATE_DOCTOR|DoctorID|FieldName|NewValue
+   - DELETE_DOCTOR|DoctorID
+   
+   PATIENT OPERATIONS:
+   - ADD_PATIENT|ID|Name|Phone|Email
+   - VIEW_PATIENT|PatientID
+   - LIST_PATIENTS
+   - UPDATE_PATIENT|PatientID|FieldName|NewValue
+   - DELETE_PATIENT|PatientID
+   
+   APPOINTMENT OPERATIONS:
+   - SCHEDULE_APPOINTMENT|ID|DoctorID|PatientID|Date|Time|Reason
+   - VIEW_APPOINTMENT|AppointmentID
+   - LIST_APPOINTMENTS
+   - COMPLETE_APPOINTMENT|AppointmentID|Notes|FollowUp
+   - CANCEL_APPOINTMENT|AppointmentID
+   
+   TREATMENT OPERATIONS:
+   - DIAGNOSE|DoctorID|PatientID|DiagnosisText
+   - TREAT|PatientID|TreatmentDescription
+   - ADD_PRESCRIPTION|PatientID|PrescriptionText
+   - VIEW_MEDICAL_HISTORY|PatientID
+   
+   Response Format:
+   - SUCCESS: Operation completed
+   - ERROR: Error message (e.g., "ERROR: Doctor not found")
+   - Data responses for view/list operations
+
+
+10. HOSPITAL CLIENT CLASS
+    ======================
+    Location: HospitalApp.java
+    
+    Purpose: Client-side terminal interface for user interaction.
+    
+    Key Features:
+    - Terminal-based menu system
+    - Connects to server via socket
+    - Sends user commands to server
+    - Displays responses from server
+    
+    Menu Options (17 total):
+    
+    Doctors (1-5):
+    1. Add Doctor
+    2. View Doctor
+    3. List All Doctors
+    4. Update Doctor
+    5. Delete Doctor
+    
+    Patients (6-10):
+    6. Add Patient
+    7. View Patient
+    8. List All Patients
+    9. Update Patient
+    10. Delete Patient
+    
+    Appointments (11-14):
+    11. Schedule Appointment
+    12. View Appointment
+    13. List All Appointments
+    14. Complete/Cancel Appointment
+    
+    Treatments (15-17):
+    15. Diagnose Patient
+    16. Treat Patient (Record Treatment)
+    17. Add Prescription
+
+
+================================================================================
+                        DATA FILES
+================================================================================
+
+1. DOCTORS.TXT
+   ============
+   Purpose: Persistent storage for doctor records.
+   
+   Format: ID|Name|Phone|Email|Specialization
+   
+   Example:
+   D001|Dr. Smith|555-0001|smith@hospital.com|Cardiologist
+   D002|Dr. Johnson|555-0002|johnson@hospital.com|Neurologist
+   
+   One doctor per line
+   Creates automatically if doesn't exist
+
+
+2. PATIENTS.TXT
+   =============
+   Purpose: Persistent storage for patient records and medical history.
+   
+   Format: ID|Name|Phone|Email|MedicalHistory
+   (Medical history items separated by semicolons)
+   
+   Example:
+   P001|Alice Brown|555-1001|alice@email.com|Diagnosis from Dr. Smith: High Blood Pressure [2026-05-04];Treatment: Blood pressure medication [2026-05-04]
+   P002|Bob Wilson|555-1002|bob@email.com|Diagnosis from Dr. Smith: Migraines [2026-05-04]
+   
+   One patient per line
+   Medical history is optional but preserved if present
+   Creates automatically if doesn't exist
+
+
+3. APPOINTMENTS.LOG
+   =================
+   Purpose: Persistent storage for appointment records.
+   
+   Format: ID|DoctorID|PatientID|Date|Time|ReasonForVisit
+   
+   Date format: YYYY-MM-DD (LocalDate ISO format)
+   Time format: HH:MM:SS (LocalTime ISO format)
+   
+   Example:
+   APT001|D001|P001|2026-05-11|10:30:00|Regular Checkup
+   APT002|D002|P002|2026-05-12|14:00:00|Headache Consultation
+   
+   Appointments are appended (not overwritten)
+   Creates automatically if doesn't exist
+
+
+================================================================================
+                    TECHNICAL DETAILS
+================================================================================
+
+NETWORKING:
+===========
+- Architecture: Client-Server (TCP/IP)
+- Protocol: Custom text-based protocol with pipe-delimited commands
+- Default Port: 9000 (configurable)
+- Connection Type: Socket streams (BufferedReader, PrintWriter)
+- Thread Model: One thread per client connection
+
+
+PERSISTENCE:
+=============
+- Data format: Plain text files with pipe delimiters
+- Encoding: Default system encoding
+- Startup: Server loads all data on initialization
+- Operations: Save immediately after modifications
+- Error Handling: Graceful file-not-found handling
+
+
+OBJECT-ORIENTED FEATURES USED:
+===============================
+- Inheritance: Person base class for Doctor and Patient
+- Interfaces: Treatable interface for Patient functionality
+- Polymorphism: getRole() abstract method in Person
+- Collections: ArrayList for storing objects
+- Threading: Multi-threaded server with Runnable
+- Encapsulation: Private attributes with public getters
+
+
+JAVA FEATURES:
+===============
+- Date/Time: LocalDate and LocalTime from java.time package
+- I/O: FileReader, FileWriter, BufferedReader, BufferedWriter
+- Networking: ServerSocket, Socket, PrintWriter
+- Collections: ArrayList, List interface
+- String Processing: split(), trim(), String.format()
+- Error Handling: try-catch blocks, IOException handling
+
+
+================================================================================
+                    WORKFLOW EXAMPLE
+================================================================================
+
+Typical System Use:
+
+1. INITIALIZATION:
+   - User runs server.bat (or manually starts server)
+   - Server loads doctors, patients, appointments from files
+   - Server listens for client connections on port 9000
+
+2. CLIENT CONNECTION:
+   - User runs client.bat (or manually starts client)
+   - Client connects to server and presents menu
+
+3. USER OPERATIONS:
+   - User selects option 1: Add Doctor
+   - Client prompts for doctor details (ID, Name, Phone, Email, Specialty)
+   - Client sends command: "ADD_DOCTOR|D003|Dr. Brown|555-0003|brown@hospital.com|Orthopedist"
+   - Server receives command in ClientHandler thread
+   - Server creates new Doctor object and adds to doctors list
+   - Server saves updated doctors to doctors.txt
+   - Server sends "SUCCESS: Doctor added" to client
+   - Client displays success message
+
+4. DATA PERSISTENCE:
+   - After each operation, RecordManager saves to appropriate file
+   - Data persists even after server shutdown
+   - On server restart, all data reloads from files
+
+5. MULTIPLE CLIENTS:
+   - Multiple clients can connect simultaneously
+   - Each gets separate ClientHandler thread
+   - All share same server data (doctors, patients, appointments lists)
+   - Commands are processed sequentially by each thread
+
+
+================================================================================
+                    KEY FEATURES
+================================================================================
+
+✓ Multi-user Support: Multiple clients can connect simultaneously
+✓ Persistent Storage: All data saved to files for recovery after shutdown
+✓ Complete Records: Medical history tracking for patients
+✓ Appointment Management: Schedule, complete, reschedule, cancel
+✓ Doctor Specialization: Organize doctors by medical specialty
+✓ Patient Status Tracking: Current health status monitoring
+✓ Treatment Logging: Record all treatments with timestamps
+✓ Prescription Management: Add and manage patient prescriptions
+✓ Flexible Configuration: Custom port and host settings
+✓ Error Handling: Graceful error messages for invalid operations
+✓ Easy Startup: Batch files for quick launching
+
+
+================================================================================
+                    HOW TO EXTEND
+================================================================================
+
+ADDING NEW FEATURES:
+
+1. Add new command type:
+   - Add case in ClientHandler.handleRequest()
+   - Create handler method in ClientHandler
+   - Implement business logic
+
+2. Add new data fields to Doctor/Patient:
+   - Add attribute to class
+   - Update constructor
+   - Update save/load methods in RecordManager
+   - Update file format documentation
+
+3. Add persistence for new data:
+   - Create new file storage class similar to RecordManager
+   - Add load/save methods
+   - Call during server initialization and after changes
+
+4. Add new reports/queries:
+   - Create new handler method in ClientHandler
+   - Implement search/filter logic
+   - Return formatted results to client
+
+
+================================================================================
+                    TROUBLESHOOTING
+================================================================================
+
+PORT ALREADY IN USE:
+- Use different port: java HospitalApp server 8080
+- Check for other server instances running
+
+CONNECTION REFUSED:
+- Ensure server is running first
+- Verify correct host and port
+- Check firewall settings
+
+DATA NOT PERSISTING:
+- Verify src/ directory is writable
+- Check that RecordManager save methods complete without error
+- Review console output for error messages
+
+FILE NOT FOUND ERRORS:
+- These are informational when starting fresh system
+- Files auto-create on first save operation
+- Normal on first run
+
+
+================================================================================
+                    COMPILATION AND EXECUTION
+================================================================================
+
+COMPILATION:
+cd src
+javac HospitalApp.java
+(Creates: HospitalApp.class, HospitalServer.class, etc.)
+
+EXECUTION:
+(See GETTING STARTED section above)
+
+
+================================================================================
+                    SUMMARY
+================================================================================
+
+This Hospital Management System demonstrates:
+- Client-server architecture
+- Multi-threaded server programming
+- File-based data persistence
+- Object-oriented design patterns
+- Command-line interface development
+- Java networking fundamentals
+
+The system is designed for educational purposes and small hospital
+operations. It provides a foundation that could be extended with
+database integration, authentication, web interface, or advanced
+reporting features.
+
+================================================================================
+                    END OF DOCUMENTATION
+================================================================================

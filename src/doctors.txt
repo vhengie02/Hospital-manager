@@ -1,0 +1,4 @@
+D001|Dr. Smith|555-0001|smith@hospital.com|Cardiologist
+D002|Dr. Johnson|555-0002|johnson@hospital.com|Neurologist
+1221|booc|1|vhengie@gmail.com|dentist
+1|benji|121221|vhengie@gmail.com|dentist
